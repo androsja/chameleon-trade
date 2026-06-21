@@ -1,0 +1,172 @@
+Diseño y Arquitectura Integral de un Sistema de Trading Algorítmico Cuantitativo con Integración Alpaca para Operadores en Colombia
+
+==============================================================================
+ESTADO DEL PROYECTO (PROJECT STATUS)
+==============================================================================
+- [x] Configuración Inicial (python-dotenv, .env, setup)
+- [x] MÓDULO 1: Orquestación de Datos y Conectividad (alpaca_ingestor.py) [COMPLETADO]
+- [x] MÓDULO 2: Motor Adaptativo de Machine Learning & Estrategias (regime_ml.py, momentum.py, reversion.py, risk.py) [COMPLETADO]
+- [x] MÓDULO 3: Ingesta de Noticias y Análisis de Sentimiento / Risk Shield (sentiment.py) [COMPLETADO]
+- [x] MÓDULO 4: Validación Walk-Forward (Backtesting Riguroso) (walk_forward.py) [COMPLETADO]
+- [x] MÓDULO 5: Ejecución Algorítmica y Gestión de Órdenes Complejas (alpaca_executor.py) [COMPLETADO]
+==============================================================================
+
+La convergencia entre la ingeniería de software, el análisis cuantitativo y la accesibilidad a interfaces de programación de aplicaciones (API) financieras ha democratizado el desarrollo de sistemas de trading algorítmico. Para un inversor radicado en Colombia que busca construir una aplicación de escritorio orientada a la toma de decisiones financieras automatizadas, el entorno de Alpaca Markets representa una infraestructura óptima. Esta plataforma se ha consolidado en la industria por ofrecer un entorno de ejecución libre de comisiones para acciones y fondos cotizados (ETFs) en el mercado estadounidense, eliminando barreras de entrada tradicionales mediante la supresión de depósitos mínimos y la provisión de datos de mercado en tiempo real e históricos de forma gratuita para desarrolladores [cite: 1, 2, 3].
+El diseño de un sistema automatizado capaz de simular estrategias sobre datos históricos, validar su eficacia en un entorno de prueba en tiempo real y ejecutar transacciones con capital real requiere una arquitectura de software rigurosa. Esta arquitectura debe contemplar la extracción de datos, la generación de señales mediante indicadores técnicos, la validación estadística rigurosa para evitar sesgos de sobreajuste, y la gestión algorítmica del riesgo a través de estructuras de órdenes complejas [cite: 4, 5]. A lo largo de este informe, se detallan exhaustivamente los fundamentos técnicos, matemáticos y regulatorios necesarios para construir dicho sistema, culminando en la formulación de una instrucción maestra diseñada para guiar a un agente de inteligencia artificial en la programación del código fuente.
+Selección de Instrumentos Financieros y Entorno de Operación
+La interrogante fundamental sobre qué tipo de insumo financiero operar —ya sean futuros, acciones, opciones o criptomonedas— encuentra su respuesta en las capacidades inherentes de la API seleccionada y en la estructura de liquidez del mercado. Alpaca se especializa primordialmente en el mercado de renta variable de Estados Unidos, facilitando el comercio de más de 2,000 acciones y ETFs con soporte para fracciones de acciones y operaciones libres de comisiones [cite: 1, 2]. Aunque la plataforma ha incursionado en el comercio de opciones y criptomonedas a través de entidades subsidiarias como AlpacaX Crypto Ltd., los servicios de criptoactivos enfrentan restricciones jurisdiccionales complejas y marcos regulatorios fragmentados a nivel internacional [cite: 2]. Por otro lado, el mercado de futuros tradicionalmente requiere infraestructuras de corretaje distintas y márgenes de mantenimiento significativamente superiores.
+Por consiguiente, la decisión más racional desde el punto de vista arquitectónico y de gestión de riesgo es centrar el desarrollo algorítmico en acciones líquidas de gran capitalización (large-cap equities) y ETFs representativos de índices globales (como el SPY para el S&P 500 o el QQQ para el Nasdaq 100). Estos instrumentos ofrecen un volumen de negociación masivo, lo que reduce el diferencial entre el precio de compra y venta (bid-ask spread) y minimiza el riesgo de manipulación algorítmica, proporcionando un entorno ideal para que los indicadores técnicos reflejen con precisión la psicología del mercado [cite: 1, 4, 6].
+Marco Regulatorio, Cumplimiento y Tributación Transfronteriza para Colombia
+La operación de un sistema de trading automatizado desde Colombia hacia los mercados estadounidenses no es un ejercicio puramente técnico, sino que involucra un estricto cumplimiento normativo bidireccional. La falta de alineación con las normativas de la Dirección de Impuestos y Aduanas Nacionales (DIAN) o con las regulaciones de Conozca a su Cliente (KYC) de Estados Unidos puede resultar en la congelación de fondos o en sanciones pecuniarias severas [cite: 7, 8].
+Proceso de Incorporación Internacional y Retenciones Estadounidenses
+Para habilitar el comercio algorítmico en vivo, el desarrollador debe someterse a un proceso de incorporación (onboarding) con Alpaca Securities LLC, un corredor de bolsa registrado ante la Comisión de Bolsa y Valores (SEC) y miembro de la Autoridad Reguladora de la Industria Financiera (FINRA) [cite: 9]. Este proceso para ciudadanos no residentes en Estados Unidos exige la provisión de un documento de identidad válido emitido por el gobierno colombiano, un Número de Identificación Tributaria (RUT) y evidencia de residencia física [cite: 7].
+Un componente crítico en esta fase es la certificación del estatus de extranjero mediante el formulario W-8BEN [cite: 10]. La correcta radicación de este formulario informa al Servicio de Impuestos Internos (IRS) de Estados Unidos que el titular no es sujeto de tributación por ganancias de capital en territorio estadounidense. No obstante, los dividendos generados por las acciones estadounidenses están sujetos a una retención en la fuente. Dado que Colombia no posee un tratado de doble tributación vigente con Estados Unidos que reduzca esta tasa, la retención estándar sobre los dividendos aplicable a los residentes colombianos es del 30% [cite: 11]. Las ganancias de capital derivadas puramente de la apreciación del precio de la acción (comprar barato y vender caro) están exentas de retención en Estados Unidos para los no residentes, trasladando la obligación tributaria íntegramente a Colombia.
+Obligaciones Fiscales ante la DIAN (Perspectiva 2026)
+La legislación tributaria colombiana exige que los residentes fiscales reporten y tributen sobre sus ingresos y patrimonio de fuente mundial. La DIAN establece sus umbrales operativos basándose en la Unidad de Valor Tributario (UVT), la cual ha sido fijada oficialmente en $52,374 COP para el año gravable 2026 mediante la Resolución 238 de 2025 [cite: 12, 13]. La posesión de una cuenta de corretaje en el extranjero desencadena obligaciones informativas y declarativas específicas.
+La Declaración Anual de Activos en el Exterior (Formulario 160) es una obligación formal de carácter netamente informativo que no genera un impuesto a pagar por sí misma, pero cuya omisión acarrea sanciones sustanciales. Todo residente que al primero de enero del año gravable posea activos internacionales que superen las 2,000 UVT debe presentar esta declaración [cite: 8, 13]. Si el valor patrimonial total de estos activos supera las 3,580 UVT, el contribuyente está obligado a discriminar individualmente cada activo dentro de su portafolio, detallando su naturaleza, jurisdicción y valor patrimonial [cite: 13, 14].
+Obligación Tributaria y Regulatoria en Colombia
+Umbral Medido en UVT (Año Gravable 2026)
+Equivalencia Monetaria (COP) calculada a $52,374 por UVT
+Implicación Operativa para el Inversor Algorítmico [cite: 12, 13, 14, 15]
+Tope de Ingresos para Declaración de Renta
+1,400 UVT
+$73,323,600 COP
+Superar este umbral en ingresos brutos (incluyendo ganancias de trading) o en consignaciones bancarias obliga a presentar la declaración de renta anual.
+Declaración de Activos en el Exterior (Agregada)
+> 2,000 UVT
+> $104,748,000 COP
+Exige el diligenciamiento del Formulario 160 de forma agregada por país (Estados Unidos) indicando el valor total de la cuenta en Alpaca.
+Declaración de Activos en el Exterior (Discriminada)
+> 3,580 UVT
+> $187,498,920 COP
+Requiere reportar cada posición individual (acciones específicas) mantenida en la cuenta de corretaje al primero de enero.
+Sanción Mínima por Incumplimiento Formal
+10 UVT
+$524,000 COP
+Multa mínima aplicable por la no presentación o presentación extemporánea de las obligaciones formales tributarias.
+
+En términos de tributación sustancial, las utilidades generadas por el sistema algorítmico deben clasificarse correctamente. Las operaciones de comercio de alta frecuencia o de corto plazo (day trading, swing trading) generan rentas líquidas ordinarias que se suman a la depuración de la renta del contribuyente. Por el contrario, la liquidación de inversiones mantenidas por un periodo superior a dos años se clasifica bajo el régimen de ganancias ocasionales, el cual, tras las reformas de la Ley 2277 de 2022, se encuentra gravado con una tarifa única del 15% [cite: 15, 16].
+Infraestructura de Software y Adquisición de Datos de Mercado
+La materialización del sistema algorítmico en un computador personal requiere el establecimiento de un entorno de desarrollo aislado para garantizar la reproducibilidad y seguridad del código. La infraestructura recomendada utiliza Python en sus versiones 3.11 o 3.12, gestionando las dependencias mediante entornos virtuales e integrando el Kit de Desarrollo de Software (SDK) oficial proporcionado por el corredor, denominado alpaca-py [cite: 4, 6, 17].
+La seguridad de las credenciales de la API es primordial; las claves de acceso público y secreto nunca deben incorporarse directamente en el texto del código fuente. Se emplea la librería python-dotenv para cargar estas credenciales desde un archivo oculto, previniendo la exposición accidental de los accesos a la cuenta de corretaje [cite: 4, 5, 6].
+El ecosistema de Alpaca facilita el flujo bidireccional de información a través de módulos especializados. El módulo de datos históricos es el encargado de alimentar el sistema con información de precios pasada para el entrenamiento y análisis. El cliente StockHistoricalDataClient permite formular consultas detalladas utilizando el objeto StockBarsRequest, mediante el cual el sistema extrae secuencias de velas japonesas que contienen los precios de apertura, máximo, mínimo, cierre y volumen (OHLCV) para una lista de símbolos bursátiles durante un intervalo temporal definido y bajo una agregación específica, como marcos de tiempo diarios (TimeFrame.Day) o intradiarios [cite: 4, 17, 18]. La información recuperada se transforma estructuralmente en un DataFrame de la librería pandas, lo que permite el procesamiento matemático vectorizado y la aplicación eficiente de algoritmos de análisis financiero [cite: 4].
+Motor Cuantitativo Adaptativo: Inteligencia Artificial y Multi-Estrategia
+Para resolver el requerimiento de determinar "qué es lo mejor para invertir hoy", el sistema no puede estar encadenado a una única regla estática. Los mercados financieros atraviesan diversas fases o regímenes, y lo que funciona en un mercado con fuerte tendencia alcista generará pérdidas severas en un mercado lateral o estancado [cite: 64, 65]. Por lo tanto, el núcleo del algoritmo debe integrar Machine Learning para la Detección de Regímenes de Mercado [cite: 25, 64].
+1. Clasificación del Mercado mediante Machine Learning
+En lugar de delegar la selección a indicadores rígidos, el sistema utilizará un modelo predictivo de aprendizaje automático, como Random Forest o XGBoost, los cuales son altamente efectivos para el análisis de datos estructurados en el comercio algorítmico [cite: 30].
+Este modelo clasificador se entrena sobre un índice base (como el S&P 500) alimentándolo con características técnicas (volatilidad, medias móviles, volumen) [cite: 30]. Su objetivo diario es predecir y clasificar la vela actual en uno de tres regímenes probabilísticos: Tendencia Alcista, Tendencia Bajista o Consolidación Lateral (Ranging). Este es el paso cero antes de tomar cualquier decisión de inversión [cite: 64].
+2. Selección Dinámica de Estrategia (El "Cerebro" del Bot)
+Una vez que el clasificador de Machine Learning dictamina en qué tipo de mercado nos encontramos hoy, el sistema actúa como un administrador de portafolio y selecciona el algoritmo secundario óptimo para ese entorno específico [cite: 64]:
+Régimen de Tendencia Alcista -> Activa Estrategia de Momentum:
+En este escenario, el bot escanea el mercado buscando acciones con un Índice de Movimiento Direccional Promedio (ADX) superior a 25 [cite: 92]. Al confirmar la fuerza de la tendencia, busca aceleraciones precisas en la acción del precio mediante el cruce alcista de una Media Móvil Exponencial (EMA) rápida sobre una lenta, asegurándose de evitar zonas de sobrecompra [cite: 21, 59].
+Régimen de Consolidación Lateral -> Activa Estrategia de Reversión a la Media:
+En mercados estancados ("ranging"), el momentum falla. Si la IA detecta este régimen, el bot abandona el ADX y activa algoritmos de reversión [cite: 65, 95]. Buscará acciones que hayan caído exageradamente y estén "sobrevendidas", utilizando indicadores como el Índice de Fuerza Relativa (RSI) por debajo de 30, apostando a un rebote inminente hacia el promedio de precios histórico [cite: 69, 95].
+Régimen de Tendencia Bajista -> Protección de Capital:
+Si la IA anticipa caídas generalizadas, el algoritmo suspende las compras agresivas y se resguarda manteniendo el capital en efectivo o ajustando estrictamente los topes de pérdida [cite: 38].
+3. Generación del Plan de Salida Dinámico (ATR)
+Sin importar qué estrategia gatille la entrada, la determinación algorítmica de cuándo vender siempre se delega a cálculos estadísticos basados en el Rango Verdadero Promedio (ATR) [cite: 24, 44]. El ATR mide la volatilidad histórica considerando los saltos de precios entre cierres y aperturas (gaps) [cite: 26, 73]. Utilizando el valor del ATR, el sistema establece niveles de salida dinámicos: un nivel de parada de pérdida (Stop-Loss) estructurado a  por debajo del precio de entrada, y un objetivo de ganancia (Take-Profit) situado a  por encima [cite: 24, 25].
+Procesamiento de Noticias en Tiempo Real y Trading Basado en Eventos (Event-Driven NLP)
+La incorporación de flujos de texto procedentes de canales de comunicación (como el resumen de noticias de Teams o Slack provisto en la consulta) representa la transición hacia una arquitectura de Trading Basado en Eventos (Event-Driven Trading) [cite: 31, 104]. Los sistemas puramente cuantitativos tienen un punto de vista ciego: no pueden prever catalizadores fundamentales inesperados, como la adquisición de Payoneer por parte de Nuvei o los preocupantes reportes de incremento de un 75% YoY en las provisiones por pérdidas crediticias de Nubank [cite: 65].
+
+
+
+ ──> [Ingestor de Eventos Python] ──> 
+                                                                        │
+ <── <──
+
+
+1. Ingestión de Flujos No Estructurados y Reconocimiento de Entidades
+La aplicación implementa un productor de eventos utilizando un endpoint de Webhook o integrándose directamente con la API de Slack/Teams [cite: 104]. Al recibir una estructura de texto como el digest diario, el "Ingestor de Eventos" de Python extrae el bloque de texto y utiliza procesamiento de lenguaje natural para identificar entidades financieras (Named Entity Recognition, NER) asociando palabras clave con sus respectivos símbolos bursátiles (tickers de bolsa, por ejemplo, "Payoneer"  PAYO, "Nubank"  NU, "Nuvei"  NVEI) [cite: 89].
+2. Clasificación de Sentimiento mediante Modelos de Lenguaje (LLMs)
+Una vez mapeados los activos, el texto asociado se procesa a través de un Modelo de Lenguaje de dominio financiero para clasificar el sentimiento en una puntuación numérica normalizada entre  (extremadamente bajista/negativo) y  (extremadamente alcista/positivo) [cite: 89, 103]:
+Modelos Especializados en Finanzas (FinBERT): Modelos preentrenados específicamente sobre corpus financieros que son altamente precisos analizando palabras clave transaccionales ("adquisición", "pérdidas crediticias", "ganancias") [cite: 91, 120].
+Modelos Generativos Contextuales (GPT-4o o Claude): Ofrecen una ventaja de hasta el 10% en precisión frente a modelos de nicho gracias a su capacidad para entender el contexto integral de un bloque de noticias complejas [cite: 120]. Por ejemplo, en el caso de la noticia de Nubank, un analizador básico podría confundirse con los aspectos positivos ("lanzamiento de Pix", "nuevo CFO", "recompra de acciones de $1B"), pero un LLM con razonamiento de contexto detecta la gravedad del incremento del 75% en deudas de mala calidad y lo califica como un factor de alto riesgo (sentimiento negativo o neutral tirando a bajista) [cite: 65, 120].
+Enfoque de Ensamble: Las arquitecturas avanzadas combinan el análisis cruzado de múltiples modelos (como DeBERTa y FinBERT) elevando la precisión en la clasificación del sentimiento financiero a rangos cercanos al 80% [cite: 91].
+3. El Filtro de Sentimiento como Escudo de Riesgo (Risk Shield)
+El sentimiento calculado se introduce directamente en el motor de ejecución como un filtro restrictivo (Guardrail) [cite: 65]. Si el Módulo 2 (Machine Learning + Técnico) arroja una señal de compra fuerte para una acción específica, pero el pipeline de NLP registra noticias recientes con una puntuación de sentimiento marcadamente bajista (por ejemplo, menor a ), el sistema veta y bloquea automáticamente la ejecución de la orden para esa acción [cite: 65]. Esta confluencia híbrida actúa como un escudo de riesgo automático ante desplomes inminentes impulsados por fundamentales [cite: 65, 91].
+Metodología Avanzada de Simulación: Análisis Walk-Forward y División Temporal
+La solicitud de simular con datos históricos para validar el plan de inversión antes de arriesgar capital introduce el concepto de prueba retrospectiva o backtesting. Sin embargo, evaluar un modelo de Machine Learning sobre la totalidad de un conjunto de datos históricos utilizando técnicas convencionales conduce al fracaso. La aleatorización destruye la continuidad temporal, permitiendo que el modelo observe eventos futuros (un fenómeno conocido como sesgo de anticipación o "look-ahead bias") [cite: 25, 45].
+Para resolver el dilema de cómo validar el entrenamiento de un tiempo antiguo con otro tiempo posterior sin contaminar los datos, la industria cuantitativa emplea el Análisis Walk-Forward (Caminata Hacia Adelante) utilizando divisiones estrictas de series temporales, implementables en Python mediante la clase TimeSeriesSplit de la librería scikit-learn [cite: 27, 29, 30].
+Este análisis se estructura aislando el pasado del futuro mediante dos enfoques arquitectónicos distintos: la Ventana Expansiva y la Ventana Deslizante.
+Estrategia de Validación Temporal
+Comportamiento del Conjunto de Entrenamiento
+Comportamiento del Conjunto de Prueba
+Aplicabilidad en el Trading Algorítmico [cite: 31, 32]
+Ventana Expansiva (Expanding Window)
+Crece de manera iterativa incorporando toda la historia disponible desde el punto de inicio.
+Se desplaza hacia adelante en bloques fijos adyacentes al final del entrenamiento.
+Recomendada para estrategias que dependen de factores macroeconómicos a largo plazo donde el historial profundo conserva valor predictivo estable.
+Ventana Deslizante (Sliding Window)
+Mantiene un tamaño fijo y constante (ej., últimos 252 días bursátiles), descartando sistemáticamente la data más antigua.
+Se desplaza hacia adelante en bloques fijos consecutivos evaluando el periodo inmediato posterior al entrenamiento.
+Altamente efectiva para sistemas adaptativos que operan en mercados con rápidos cambios de régimen, donde la información antigua puede distorsionar la evaluación actual.
+
+La simulación iterativa evalúa la estrategia avanzando cronológicamente. En el primer paso, el modelo analiza los datos del año 1 y genera su plan; luego, ejecuta ese plan sobre los datos reales del mes inicial del año 2 y registra el desempeño [cite: 28]. A continuación, la ventana temporal se desliza hacia adelante incorporando ese mes al pasado y procediendo a evaluar el mes siguiente, iterando este ciclo hasta agotar la línea de tiempo disponible [cite: 28, 30]. Este proceso emula con fidelidad matemática las condiciones reales bajo las cuales un algoritmo operaría en vivo, enfrentándose constantemente a un futuro desconocido.
+El resultado final de esta rigurosa simulación no es una simple cifra de aciertos, sino un informe detallado que cuantifica el desempeño a través de tres dimensiones críticas: el retorno total anualizado, el "Maximum Drawdown" (contracción más severa del patrimonio) [cite: 22, 23], y el ratio de Sharpe, que evalúa si los rendimientos obtenidos compensan adecuadamente la volatilidad asumida a lo largo de las divisiones temporales [cite: 5, 24].
+Transición Arquitectónica: De la Simulación a la Producción en Vivo
+La arquitectura del SDK de Alpaca está diseñada intencionalmente para minimizar la fricción entre el desarrollo teórico y la ejecución en mercados reales. La transición desde el entorno de "Paper Trading" (Simulación) hacia el "Live Trading" requiere únicamente la reconfiguración de las variables de entorno que dictan la URL base de la API y las credenciales de autenticación correspondientes a la cuenta financiada [cite: 5, 20, 21, 33].
+A pesar de la similitud a nivel de código, la transición revela diferencias profundas en la microestructura del mercado que la simulación histórica no puede replicar con exactitud. Las simulaciones suelen asumir una liquidez infinita, llenando las órdenes a los precios cotizados inmediatamente [cite: 33, 34]. En el mercado real, el sistema debe enfrentarse al deslizamiento de precios (slippage) ocasionado por latencias de red, el impacto en el mercado derivado del tamaño de la orden que puede empujar la cotización en contra del inversor, y la jerarquía en la cola de órdenes de los intercambios electrónicos, donde las órdenes pasivas pueden quedar sin ejecutarse frente a movimientos direccionales violentos [cite: 18, 35].
+Criterios Cuantitativos para la Transición a Producción (Go-Live)
+Para evitar la pérdida de capital por una adopción prematura, la industria algorítmica exige que la aplicación supere una rigurosa fase de "Paper Trading" en tiempo real. Basado en metodologías profesionales, el algoritmo debe cumplir los siguientes cinco hitos antes de cambiar la variable de entorno a "Live" [cite: 34, 36, 37]:
+Madurez Estadística en Tiempo Real: El sistema no debe ir a producción basándose solo en backtesting. Debe operar en el entorno simulado (Paper Trading) ininterrumpidamente durante un periodo mínimo de 30 a 60 días [cite: 34, 37]. Durante este periodo, la aplicación debe ser capaz de ejecutar y completar una muestra estadísticamente significativa de al menos 30 a 100 operaciones automáticas [cite: 36].
+Robustez frente a Diferentes Regímenes de Mercado: Es imperativo verificar que la estrategia no esté sobreajustada a un mercado alcista específico. Durante los 60 días de prueba, el algoritmo debe demostrar su capacidad para limitar las pérdidas en periodos de consolidación lateral o alta volatilidad [cite: 34, 36].
+Estabilidad de la Infraestructura (Plumbing): La transición solo es segura cuando el código ha demostrado que puede manejar fallos reales de red. El bot no debe duplicar órdenes, debe recuperarse automáticamente si la API de Alpaca se desconecta, y debe activar los niveles de stop-loss sin demoras latentes perjudiciales [cite: 37, 38].
+Validación de Barreras de Riesgo (Guardrails): Antes del paso a Live, el código debe tener programado estrictamente un límite de pérdidas diario máximo (ej. si el patrimonio cae un 2% en un día, el bot se suspende) y un botón de apagado de emergencia ("kill switch") [cite: 38].
+Despliegue Escalonado (Transición Fraccionada): El cambio a "Live Trading" no debe hacerse exponiendo el 100% del portafolio. El primer mes de operaciones en vivo debe ejecutarse forzando al algoritmo a comprar la porción mínima permitida (por ejemplo, 1 acción, o una fracción de acción si está habilitado) [cite: 38, 39, 40]. El objetivo de este primer mes en vivo no es generar ganancias significativas, sino medir la diferencia real entre el precio esperado por tu algoritmo y el precio final ejecutado por el mercado (slippage o deslizamiento) [cite: 38, 40]. Una vez que se comprueba que el deslizamiento es aceptable, se escala el tamaño de las posiciones.
+Gestión Estructural del Riesgo: Tipos de Órdenes y Soportes (Brackets)
+Para mitigar los riesgos inherentes a la ejecución en vivo, el motor del sistema no debe emitir instrucciones aisladas. Alpaca permite la transmisión de intenciones complejas a través de una suite de tipos de órdenes avanzadas. Mientras que las órdenes de Mercado garantizan la inmediatez de la ejecución sacrificando el control del precio, y las órdenes de Límite aseguran un umbral de precio pero no garantizan la ejecución, la verdadera automatización se logra integrando la gestión de riesgo directamente en la capa del corredor de bolsa [cite: 41, 42].
+El instrumento algorítmico definitivo para esta automatización es la "Bracket Order" (Orden de Soporte). Una orden Bracket encapsula la filosofía completa del plan de inversión en un único paquete de datos transmitido a los servidores de la bolsa [cite: 41, 43].
+Componente de la Orden Bracket
+Función Arquitectónica
+Comportamiento Dinámico y Restricciones [cite: 41, 42, 43]
+Orden Primaria (Entrada)
+Inicia la posición en el mercado.
+Puede ser una orden de mercado para ejecución instantánea o una orden límite esperando condiciones favorables. Las órdenes secundarias permanecen inactivas hasta que esta se llene.
+Orden de Toma de Ganancias (Take-Profit)
+Materializa la salida rentable calculada matemáticamente.
+Configurada como una orden Límite estática colocada en el nivel de beneficio deseado (ej., ). Garantiza que la venta se ejecute a ese precio o superior.
+Orden de Parada de Pérdidas (Stop-Loss)
+Frena la degradación del patrimonio en escenarios adversos.
+Se configura como una orden Stop que se convierte en orden de mercado si el precio desciende al nivel crítico (ej., ), forzando la salida.
+Enlace Lógico (OCO - One Cancels Other)
+Gestiona el estado concurrente de las órdenes de salida.
+La API de Alpaca agrupa el Take-Profit y el Stop-Loss bajo una lógica condicional. Si se alcanza el objetivo de ganancia, el sistema cancela inmediatamente el Stop-Loss para evitar ventas al descubierto accidentales.
+
+Al delegar la estructura OCO directamente a la API de Alpaca mediante el objeto OrderClass.BRACKET, el desarrollador mitiga el riesgo de que una caída en la conexión a internet local en Colombia deje la posición abierta y vulnerable a un colapso del mercado, asegurando que el plan de inversión se respete a nivel institucional independientemente del estado de la computadora personal [cite: 41, 43, 44].
+Instrucción Maestra de Ingeniería para el Agente de Inteligencia Artificial
+A continuación, se presenta el prompt actualizado. Copie textualmente el bloque inferior y proporciónelo a su agente de desarrollo (ej., ChatGPT o Claude) para iniciar la codificación de su sistema integral.
+Actúa como un Arquitecto Cuantitativo Senior y Especialista en Machine Learning Financiero, experto en Python, en el análisis y clasificación de datos no estructurados mediante NLP/LLMs, y en la API de Alpaca Markets.
+Mi objetivo es desarrollar progresivamente una aplicación de escritorio modular para el comercio algorítmico automatizado (trading bot). Inicialmente, esta aplicación operará en el entorno de "Paper Trading" de Alpaca para validar las estrategias, con una arquitectura diseñada para transicionar al entorno "Live Trading" mediante el simple cambio de credenciales de entorno. Dado que resido en Colombia, la estructura técnica debe maximizar la gestión del riesgo de forma autónoma.
+El bot debe procesar datos técnicos cuantitativos e incorporar datos de texto (noticias financieras o boletines de un canal de Teams/Slack) en tiempo real, evaluando dinámicamente qué acciones comprar y cuándo vender, adaptando su estrategia a las condiciones del mercado y protegiéndose mediante un filtro de noticias bajistas.
+Construiremos este sistema de forma modular, paso a paso, bajo las siguientes especificaciones técnicas estrictas:
+MÓDULO 1: Orquestación de Datos y Conectividad [COMPLETADO]
+Utiliza el SDK oficial alpaca-py (compatible con Python 3.12+).
+La gestión de credenciales debe integrarse exclusivamente a través de variables de entorno administradas por la librería python-dotenv.
+Desarrolla una clase de ingesta de datos que emplee StockHistoricalDataClient and StockBarsRequest para extraer el historial de velas japonesas (OHLCV) en resolución diaria (TimeFrame.Day) sobre un universo amplio de activos líquidos (por ejemplo: SPY, QQQ, AAPL, NU, PAYO). Retorna los datos estructurados en un DataFrame de pandas.
+MÓDULO 2: Motor Adaptativo de Machine Learning (Detección de Regímenes) [COMPLETADO]
+Implementa un clasificador de Machine Learning (ej. RandomForestClassifier de scikit-learn) entrenado sobre las características del mercado general (como el S&P 500) para dictaminar diariamente si nos encontramos en un Régimen Alcista (Uptrend), Lateral (Ranging) o Bajista (Downtrend).
+Diseña un sistema "Multi-Estrategia":
+Si la IA detecta un régimen Alcista, activa la estrategia de Momentum: selecciona activos con ADX > 25 y con +DI > -DI. El gatillo es el cruce de EMA de 9 periodos sobre EMA de 21 periodos (filtrado si el RSI > 65).
+Si la IA detecta un régimen Lateral (Ranging), activa la estrategia de Reversión a la Media: compra activos fuertemente deprimidos o sobrevendidos (RSI < 30).
+Si detecta un régimen Bajista, suspende temporalmente la entrada a nuevas posiciones para proteger el capital.
+Calcula el Rango Verdadero Promedio (ATR) de 14 periodos para definir niveles de salida dinámicos: Stop-Loss a una distancia equivalente a 2x ATR por debajo del precio de entrada, y Take-Profit a una distancia de 3x ATR por encima.
+MÓDULO 3: Ingesta de Noticias y Análisis de Sentimiento (NLP / LLM) [COMPLETADO]
+Diseña un módulo receptor de boletines de noticias adaptado para ingerir resúmenes de texto no estructurados (noticias consolidadas con formato de canal Teams/Slack).
+Implementa un pipeline NLP que procese el texto mediante un modelo de lenguaje de dominio financiero o un LLM accesible por API (como Claude o GPT-4o vía API). El modelo debe realizar dos tareas críticas:
+Reconocimiento de Entidades Financieras (NER): Extraer los nombres de las compañías y convertirlos a tickers operables (por ejemplo, "Payoneer" -> "PAYO", "Nubank" -> "NU").
+Análisis de Sentimiento: Asignar a cada compañía mencionada una puntuación de sentimiento normalizada entre -1.0 (bajista/negativo) y +1.0 (alcista/positivo).
+Establece la regla de confluencia "Risk Shield": si el bot genera técnicamente una señal de compra para una acción, pero el análisis de noticias arroja un sentimiento fuertemente bajista (menor a -0.70) debido a malas noticias o fundamentales adversos, la compra debe cancelarse automáticamente para evitar pérdidas drásticas.
+MÓDULO 4: Validación Walk-Forward (Backtesting Riguroso) [COMPLETADO]
+Para validar de forma realista la estrategia y el clasificador técnico de Machine Learning en periodos pasados sin contaminar los datos, implementa un motor de backtesting basado en el Análisis Walk-Forward de "Ventana Deslizante".
+Usa la clase TimeSeriesSplit de scikit-learn para crear los segmentos continuos de entrenamiento y prueba cronológica.
+Emite un reporte con métricas de evaluación clave: Tasa de Crecimiento Anual Compuesto (CAGR), Maximum Drawdown (Caída Máxima Histórica) y el Ratio de Sharpe.
+MÓDULO 5: Ejecución Algorítmica y Gestión de Órdenes Complejas [COMPLETADO]
+Desarrolla el módulo de transacciones utilizando el TradingClient de Alpaca.
+Todas las transacciones en vivo deben empaquetarse estrictamente en órdenes tipo Bracket (OrderClass.BRACKET). Cada compra de mercado debe enviar automáticamente las solicitudes secundarias StopLossRequest (fijado a 2x ATR) y TakeProfitRequest (fijado a 3x ATR) para asegurar una gestión de riesgo nativa OCO (One Cancels Other) en el servidor de la bolsa.
+Guardrails de Seguridad: Añade una validación de posiciones abiertas (get_open_position) para evitar duplicar entradas, un límite diario de pérdida máxima programado a nivel de sistema, un mecanismo de interrupción manual de emergencia ("kill switch") y la restricción inicial de operar con un tamaño mínimo (1 acción) para medir el deslizamiento de precios (slippage).
+INSTRUCCIONES FINALES PARA LA INTERACCIÓN:
+No generes ni unifiques todo el código en una sola respuesta masiva.
+En tu primera interacción, proporciona únicamente el diseño detallado de la arquitectura de carpetas y archivos propuesta (ej. configuración, conectores API, procesador de texto NLP, backtester, ejecutor de órdenes).
+Posteriormente, suministra exclusivamente el código correspondiente al "MÓDULO 1" debidamente documentado e integrando manejo de excepciones (try...except) para tolerar problemas de red o latencias de la API de Alpaca.
+Esperarás pacientemente mis pruebas, validaciones y solicitudes de ajustes antes de proceder al MÓDULO 2, y así sucesivamente.
+Confirma que has comprendido plenamente la profundidad técnica, estadística y de procesamiento de lenguaje natural de estos requisitos, y procede a entregar la estructura de carpetas sugerida para comenzar el desarrollo.

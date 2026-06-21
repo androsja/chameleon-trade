@@ -1,0 +1,13 @@
+# Deep Work Plan ignores
+.dwp/
+tmp/
+.agents/drafts/
+
+# Standard Mac OS ignores
+.DS_Store
+
+# Virtual environment / general ignores (can be expanded later)
+__pycache__/
+*.pyc
+node_modules/
+.env
